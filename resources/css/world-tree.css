@@ -1,0 +1,634 @@
+:root {
+    color-scheme: dark;
+    --ink: #030303;
+    --gold: #f6da83;
+    --gold-dim: #a98740;
+    --paper: #e7dfca;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 320px;
+    min-height: 100%;
+    background: var(--ink);
+}
+
+body.world-body {
+    min-width: 320px;
+    min-height: 100svh;
+    margin: 0;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-sans);
+}
+
+.world-body > .theatre-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    border-bottom: 0;
+    background: transparent;
+    box-shadow: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: opacity 650ms ease, transform 650ms ease, visibility 0s linear 650ms;
+}
+
+body.world-body[data-navigation-ready='true'] > .theatre-header {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition-delay: 0s;
+}
+
+.world-body .theatre-header__inner {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: clamp(1.25rem, 3vw, 3rem);
+}
+
+.world-body .theatre-navigation {
+    margin-left: auto;
+}
+
+.world-body .theatre-brand__seal {
+    position: relative;
+    border-color: #c6a04b;
+    color: #f4d574;
+    background: radial-gradient(circle at 50% 35%, #241d0d 0%, #090909 72%);
+    box-shadow: 0 0 17px rgb(201 151 85 / 16%), inset 0 0 0 3px rgb(201 151 85 / 12%);
+}
+
+.world-body .theatre-brand__seal::before {
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgb(246 218 131 / 40%);
+    border-radius: 50%;
+    content: '';
+}
+
+.world-body > .theatre-header::before {
+    background: linear-gradient(90deg, transparent, var(--gold-dim), var(--gold), var(--gold-dim), transparent);
+}
+
+.world-page {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    height: 100svh;
+    min-height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    place-items: center;
+    background: var(--ink);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.world-backlight {
+    position: absolute;
+    z-index: -1;
+    inset: -18%;
+    background:
+        radial-gradient(ellipse at 50% 51%, rgb(190 115 24 / 12%), transparent 33%),
+        radial-gradient(ellipse at 50% 51%, rgb(92 43 0 / 13%), transparent 57%);
+    opacity: 0;
+    transition: opacity 1800ms ease;
+}
+
+body.world-body[data-state='awakening'] .world-backlight,
+body.world-body[data-state='ready'] .world-backlight {
+    opacity: 1;
+}
+
+.world-stage {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    justify-self: center;
+    width: min(94vw, 95svh);
+    aspect-ratio: 942 / 1072;
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+    transition: opacity 1200ms ease, transform 1400ms cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+body.world-body[data-state='awakening'] .world-stage,
+body.world-body[data-state='ready'] .world-stage {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.tree-scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.tree-layer {
+    position: absolute;
+    left: 50%;
+    line-height: 0;
+    transform: translateX(-50%);
+}
+
+.tree-layer svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.tree-layer--branches {
+    left: calc(50% - 3.1%);
+    top: 0;
+    width: 100%;
+}
+
+.tree-layer--trunk {
+    left: calc(50% - 1%);
+    top: 31.4%;
+    width: 49.5%;
+}
+
+.tree-layer--roots {
+    top: 72%;
+    width: 39.5%;
+}
+
+.tree-layer path {
+    filter:
+        drop-shadow(0 0 2px rgb(255 235 150 / 90%))
+        drop-shadow(0 0 9px rgb(255 190 64 / 78%))
+        drop-shadow(0 0 24px rgb(220 121 20 / 48%));
+}
+
+.game-details {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 700ms ease, visibility 0s linear 700ms;
+}
+
+.game-details.is-active {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+.game-details::before {
+    position: absolute;
+    top: var(--game-banner-y, 50%);
+    right: 0;
+    left: 0;
+    height: clamp(220px, 32vh, 380px);
+    border-block: 1px solid rgb(246 218 131 / 14%);
+    background: linear-gradient(90deg, rgb(3 3 3 / 48%), rgb(8 6 3 / 30%) 48%, rgb(3 3 3 / 46%));
+    content: '';
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity 600ms ease;
+}
+
+.game-details.is-active::before {
+    opacity: 1;
+}
+
+.game-details__copy {
+    position: absolute;
+    top: var(--game-banner-y, 50%);
+    left: clamp(44px, 8vw, 145px);
+    width: min(24vw, 360px);
+    padding: clamp(14px, 1.5vw, 22px);
+    background: transparent;
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+    transform: translate3d(clamp(110px, 26vw, 460px), -50%, 0);
+    transition:
+        clip-path 900ms cubic-bezier(0.2, 0.65, 0.25, 1),
+        opacity 650ms ease,
+        transform 900ms cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+.game-details.is-active .game-details__copy {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: translate3d(0, -50%, 0);
+}
+
+.game-details__eyebrow {
+    margin: 0 0 16px;
+    color: rgb(246 218 131 / 74%);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+}
+
+.game-details__eyebrow span {
+    padding-inline: 5px;
+    color: var(--gold-dim);
+}
+
+.game-details__title {
+    margin: 0;
+    color: #f1dfae;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(24px, 3vw, 42px);
+    font-weight: 400;
+    letter-spacing: 0.015em;
+    line-height: 1.08;
+    text-shadow: 0 2px 24px rgb(0 0 0 / 75%);
+}
+
+.game-details__description {
+    max-width: 34ch;
+    margin: 17px 0 0;
+    color: rgb(238 231 214 / 78%);
+    font-size: clamp(12px, 1vw, 14px);
+    line-height: 1.8;
+    text-shadow: 0 2px 14px rgb(0 0 0 / 90%);
+}
+
+.game-details__art {
+    position: absolute;
+    top: var(--game-banner-y, 50%);
+    right: clamp(48px, 5vw, 96px);
+    width: min(34vw, 560px, calc(56.9vh - 43px));
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    overflow: hidden;
+    background: rgb(7 6 4 / 78%);
+    box-shadow: 0 18px 70px rgb(0 0 0 / 55%), 0 0 32px rgb(198 129 36 / 12%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 100%);
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-96px, -50%, 0) scale(0.97);
+    transition:
+        clip-path 1000ms cubic-bezier(0.2, 0.65, 0.25, 1),
+        opacity 900ms ease,
+        transform 1100ms cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+.game-details.is-active .game-details__art {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: translate3d(18px, -50%, 0) scale(1);
+}
+
+.game-details__art::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgb(10 7 2 / 14%), transparent 46%, rgb(0 0 0 / 18%));
+    content: '';
+    pointer-events: none;
+}
+
+.game-details__art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.025);
+    transition: opacity 950ms ease, transform 1400ms cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+.game-details__art img.is-loaded {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.tree-fallback {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.game-node {
+    --node-y: 50%;
+    position: absolute;
+    z-index: 4;
+    top: var(--node-y);
+    left: 50%;
+    display: grid;
+    width: clamp(64px, 10svh, 100px);
+    aspect-ratio: 1;
+    visibility: hidden;
+    place-items: center;
+    color: var(--gold);
+    opacity: 0;
+    pointer-events: none;
+    text-decoration: none;
+    transform: translate(-50%, -50%);
+}
+
+.game-node[data-node-y='18%'] {
+    --node-y: 14%;
+}
+
+.game-node[data-node-y='48%'] {
+    --node-y: 48%;
+}
+
+.game-node[data-node-y='80%'] {
+    --node-y: 82.3%;
+}
+
+.game-node.is-revealed {
+    visibility: visible;
+    opacity: 1;
+    animation: node-arrive 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.game-node[data-interactive='true'] {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.game-node__medallion {
+    position: relative;
+    display: grid;
+    width: 76%;
+    aspect-ratio: 1;
+    border: 1px solid rgb(255 235 171 / 95%);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, rgb(255 232 169 / 11%), transparent 70%),
+        rgb(8 7 4 / 90%);
+    box-shadow:
+        0 0 10px rgb(255 207 91 / 58%),
+        0 0 32px rgb(231 155 35 / 28%),
+        inset 0 0 13px rgb(255 206 78 / 13%);
+    place-items: center;
+    transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 380ms ease, filter 380ms ease;
+}
+
+.game-node__medallion::before,
+.game-node__medallion::after {
+    position: absolute;
+    inset: -3px;
+    border: 1px solid rgb(255 222 128 / 75%);
+    border-radius: inherit;
+    content: '';
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.86);
+}
+
+.game-node__medallion::after {
+    inset: -5px;
+}
+
+.game-node.is-revealed .game-node__medallion::before {
+    animation: golden-ripple 500ms ease-out 40ms both;
+}
+
+.game-node.is-revealed .game-node__medallion::after {
+    animation: golden-ripple 620ms ease-out 100ms both;
+}
+
+.game-node__ring {
+    position: absolute;
+    z-index: 2;
+    border: 1px solid rgb(255 225 141 / 86%);
+    border-radius: 50%;
+    pointer-events: none;
+    transition: box-shadow 380ms ease, border-color 380ms ease;
+}
+
+.game-node__ring--inner {
+    inset: -6px;
+}
+
+.game-node__ring--outer {
+    inset: -12px;
+    border-color: rgb(223 179 80 / 77%);
+}
+
+.game-node img {
+    display: block;
+    width: 74%;
+    height: 74%;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 14px rgb(255 206 78 / 25%);
+}
+
+.game-node[data-game-node='lobotomy'] img {
+    width: 58%;
+    height: 58%;
+    object-fit: contain;
+}
+
+.game-node[data-interactive='true']:hover .game-node__medallion,
+.game-node[data-interactive='true']:focus-visible .game-node__medallion {
+    border-color: #fff1ba;
+    box-shadow:
+        0 0 16px rgb(255 229 150 / 95%),
+        0 0 48px rgb(240 178 53 / 85%),
+        0 0 90px rgb(204 122 20 / 50%),
+        inset 0 0 18px rgb(255 231 157 / 30%);
+    filter: brightness(1.28);
+    transform: scale(1.09);
+}
+
+.game-node[data-interactive='true']:hover .game-node__ring,
+.game-node[data-interactive='true']:focus-visible .game-node__ring {
+    border-color: #fff0b2;
+    box-shadow: 0 0 15px rgb(255 215 107 / 82%);
+}
+
+.game-node:focus-visible {
+    outline: none;
+}
+
+@keyframes golden-ripple {
+    0% {
+        opacity: 0.92;
+        transform: scale(0.88);
+    }
+
+    72% {
+        opacity: 0.52;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.72);
+    }
+}
+
+@keyframes node-arrive {
+    0% {
+        filter: brightness(2.4);
+        transform: translate(-50%, -50%) scale(0.66);
+    }
+
+    55% {
+        filter: brightness(1.65);
+        transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    100% {
+        filter: brightness(1);
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+    .world-stage {
+        width: 100vw;
+        height: 100svh;
+        aspect-ratio: auto;
+    }
+
+    .tree-layer--branches {
+        top: 0;
+        width: auto;
+        height: 45%;
+    }
+
+    .tree-layer--trunk {
+        top: 24%;
+        width: auto;
+        height: 61%;
+    }
+
+    .tree-layer--roots {
+        top: 68%;
+        width: auto;
+        height: 30%;
+    }
+
+    .tree-layer svg {
+        width: auto;
+        height: 100%;
+        max-width: none;
+    }
+
+    .game-node {
+        width: 72px;
+    }
+
+    .game-node[data-node-y='18%'] {
+        --node-y: 18%;
+    }
+
+    .game-node[data-node-y='48%'] {
+        --node-y: 48%;
+    }
+
+    .game-node[data-node-y='80%'] {
+        --node-y: 80%;
+    }
+
+    .game-details__copy {
+        top: var(--game-banner-y, 50%);
+        bottom: auto;
+        left: 24px;
+        width: min(43vw, 240px);
+        padding: 12px;
+        transform: translate3d(80px, -50%, 0);
+        background: transparent;
+    }
+
+    .game-details.is-active .game-details__copy {
+        transform: translate3d(0, -50%, 0);
+    }
+
+    .game-details__eyebrow {
+        margin-bottom: 7px;
+        font-size: 7px;
+    }
+
+    .game-details__title {
+        font-size: clamp(19px, 5vw, 26px);
+    }
+
+    .game-details__description {
+        margin-top: 8px;
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .game-details__art {
+        top: var(--game-banner-y, 50%);
+        right: 24px;
+        bottom: auto;
+        width: 39vw;
+        transform: translate3d(10px, -50%, 0) scale(0.985);
+    }
+
+    .game-details.is-active .game-details__art {
+        transform: translate3d(0, -50%, 0) scale(1);
+    }
+
+    .game-details::before {
+        height: clamp(150px, 28vh, 220px);
+    }
+}
+
+@media (min-width: 641px) and (max-width: 1100px) {
+    .world-stage {
+        width: min(56svh, 600px);
+    }
+
+    .game-details__copy {
+        left: clamp(24px, 3vw, 36px);
+        width: min(30vw, 300px);
+    }
+
+    .game-details__art {
+        right: 36px;
+        width: min(30vw, 340px);
+    }
+
+    .game-details__eyebrow {
+        font-size: 7px;
+    }
+
+    .game-details__description {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .world-stage {
+        transition-duration: 650ms;
+    }
+
+    .game-node.is-revealed .game-node__medallion::before {
+        animation-duration: 450ms;
+    }
+
+    .game-node.is-revealed .game-node__medallion::after {
+        animation-duration: 550ms;
+    }
+}
